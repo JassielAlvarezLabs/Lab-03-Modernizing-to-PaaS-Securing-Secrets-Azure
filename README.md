@@ -2,7 +2,7 @@
 
 **Platform:** Microsoft Azure  |  **Focus:** PaaS (Platform as a Service) migration, secrets management, identity-based access  |  **Difficulty:** Intermediate
 
-In this lab I refactored the 2-tier application from Lab 02. I removed the self-managed database VM (Virtual Machine) and replaced it with a fully managed Azure SQL Database. I then secured the database password in Azure Key Vault and gave the web server a Managed Identity so it can retrieve that password at runtime. No credentials are hardcoded in code or stored on the server.
+In this lab I modernized the data tier of my 2-tier application by deploying a fully managed Azure SQL Database. I then secured the database password in Azure Key Vault and gave the web server a Managed Identity so it can retrieve that password at runtime. No credentials are hardcoded in code or stored on the server.
 
 This README walks through what I built, why each decision was made, the problems I ran into, and how I solved them.
 
@@ -15,7 +15,7 @@ This README walks through what I built, why each decision was made, the problems
 ### How the flow works
 
 1. **Identity:** `vm-web-01` uses its system-assigned Managed Identity to get an access token from Microsoft Entra ID. No password is involved.
-2. **Secret retrieval:** The VM presents that token to Azure Key Vault (`kv-lab03-jassiel`) and reads the `SqlAdminPassword` secret. The **Key Vault Secrets User** role allows this.
+2. **Secret retrieval:** The VM (Virtual Machine) presents that token to Azure Key Vault (`kv-lab03-jassiel`) and reads the `SqlAdminPassword` secret. The **Key Vault Secrets User** role allows this.
 3. **Database connection:** The VM uses the retrieved password to log into `sqldb-app` on the Azure SQL logical server with `sqlcmd`.
 
 The database password is stored in exactly one place: Key Vault.
@@ -33,31 +33,12 @@ The database password is stored in exactly one place: Key Vault.
 | Key Vault secret | `SqlAdminPassword` | The database admin password |
 | Managed Identity | System-assigned on `vm-web-01` | Lets the VM authenticate to Azure without credentials |
 | Role assignment | Key Vault Secrets User | Read-only access to secret values for the VM |
-| Decommissioned | `vm-db-01` + OS disk + NIC | Old self-managed database VM from Lab 02 |
-
----
-
-## IaaS vs. PaaS: Why This Migration Matters
-
-In Lab 02 the database ran on a VM, which is IaaS (Infrastructure as a Service). That meant I was responsible for OS (Operating System) patching, backups, and availability.
-
-Azure SQL Database is PaaS. Microsoft manages the underlying server, OS, patching, and backups, so I only manage the database itself. This "lift and modernize" pattern is a common real-world step in cloud migrations: same function, less operational overhead.
 
 ---
 
 ## Walkthrough
 
-### Phase 1: Decommission the Old Database VM
-
-In `rg-lab02-jassiel` I deleted three resources tied to the old database server:
-
-- `vm-db-01` (the virtual machine)
-- Its OS disk
-- Its NIC (Network Interface Card)
-
-I deleted them instead of stopping the VM because a stopped VM still incurs charges for its managed disk and reserved IP (Internet Protocol) address. `vm-web-01` and the resource group were left untouched.
-
-### Phase 2: Deploy Azure SQL Database (PaaS)
+### Phase 1: Deploy Azure SQL Database (PaaS)
 
 Key configuration decisions:
 
@@ -77,7 +58,7 @@ Key configuration decisions:
 
 Note: The free offer banner has to be removed before configuring compute. While it is applied, the DTU-based Basic tier isn't available.
 
-### Phase 3: Deploy Azure Key Vault
+### Phase 2: Deploy Azure Key Vault
 
 - **Name:** `kv-lab03-jassiel`
 - **Pricing tier:** Standard. It covers secrets, keys, and certificates; Premium adds HSM (Hardware Security Module) support, which this lab doesn't need.
@@ -87,11 +68,11 @@ Note: The free offer banner has to be removed before configuring compute. While 
 
 With RBAC, nobody has data access by default, not even the creator. I assigned myself **Key Vault Administrator** so I could create secrets.
 
-### Phase 4: Store the SQL Password as a Secret
+### Phase 3: Store the SQL Password as a Secret
 
 I created the secret `SqlAdminPassword` with the SQL admin password as its value. After the secret is stored, Key Vault only shows its metadata in the portal. The value is never displayed.
 
-### Phase 5: Enable Managed Identity and Grant Key Vault Access
+### Phase 4: Enable Managed Identity and Grant Key Vault Access
 
 **Part A:** On `vm-web-01`, I turned on the **system-assigned** Managed Identity. Azure registered the identity in Microsoft Entra ID and generated an Object (principal) ID.
 
@@ -105,7 +86,7 @@ I created the secret `SqlAdminPassword` with the SQL admin password as its value
 
 This applies least privilege. I hold **Key Vault Administrator** because I manage the vault's contents, while the VM only gets **read** access to secret values, which is all it needs at runtime.
 
-### Phase 6: Validate with Azure Monitor
+### Phase 5: Validate with Azure Monitor
 
 On the `sqldb-app` database resource (not the logical server), I opened **Monitoring > Metrics** and charted database utilization. That confirmed the database was online and sending telemetry to Azure Monitor. The DTU percentage metric did not appear in the first group of the metric list, so searching the dropdown for "DTU" is the quickest way to find it.
 
@@ -230,7 +211,6 @@ I never typed the database password. The VM proved its identity, Key Vault relea
 
 ## Lab Completion Checklist
 
-- [x] `vm-db-01`, its OS disk, and its NIC deleted from `rg-lab02-jassiel`
 - [x] `vm-web-01` still running in `rg-lab02-jassiel`
 - [x] `sqldb-app` deployed on the Basic tier in `rg-lab03-jassiel`
 - [x] `kv-lab03-jassiel` deployed in `rg-lab03-jassiel`
