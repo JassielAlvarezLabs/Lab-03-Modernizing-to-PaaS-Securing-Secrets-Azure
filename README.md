@@ -10,7 +10,7 @@ This README walks through what I built, why each decision was made, the problems
 
 ## Architecture
 
-![Lab 03 Architecture](./architecture-diagram.svg)
+![Lab 03 Architecture](./architecture-diagram.png)
 
 ### How the flow works
 
