@@ -132,7 +132,7 @@ That package isn't available for my server's Ubuntu version (24.04), so I instal
 
 ```bash
 sudo ACCEPT_EULA=Y apt install -y mssql-tools18
-
+```
 ---
 
 ## What I Learned
