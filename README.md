@@ -8,6 +8,13 @@ In this lab I set up a cloud database and a secure place to keep its password. T
 
 ---
 
+## Video Walkthrough
+
+[Watch the Loom walkthrough](LOOM-LINK-HERE)
+
+
+---
+
 ## Architecture
 
 ![Lab 03 Architecture](./architecture-diagram.png)
@@ -120,18 +127,11 @@ That region was full for new SQL servers. I picked a different US region, and th
 **2. The pricing options wouldn't load.**
 This was caused by the same region problem. Switching regions fixed it.
 
-**3. SSH said "Permission denied (publickey)."**
-My command didn't include the key file. Adding `-i key-lab02.pem` fixed it.
-
-**4. The `sqlcmd` tool wouldn't install.**
+**3. The `sqlcmd` tool wouldn't install.**
 That package isn't available for my server's Ubuntu version (24.04), so I installed Microsoft's `mssql-tools18` package instead:
 
 ```bash
 sudo ACCEPT_EULA=Y apt install -y mssql-tools18
-```
-
-**5. My first connection commands were long and confusing.**
-I switched to the Azure CLI commands shown above, which do the same thing in a few short lines.
 
 ---
 
@@ -148,12 +148,6 @@ I switched to the Azure CLI commands shown above, which do the same thing in a f
 ## What I Would Do Differently
 
 - **Turn on Microsoft Defender for SQL in production.** I skipped it in this lab to avoid extra cost. In a real environment I would enable it for added security, because it scans the database for weaknesses and alerts on suspicious activity.
-
----
-
-## Video Walkthrough
-
-[Watch the Loom walkthrough](LOOM-LINK-HERE)
 
 ---
 
