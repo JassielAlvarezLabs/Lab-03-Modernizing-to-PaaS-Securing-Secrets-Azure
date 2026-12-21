@@ -10,8 +10,8 @@ In this lab I set up a cloud database and a secure place to keep its password. T
 
 ## Video Walkthrough
 
-[Watch the Loom walkthrough](LOOM-LINK-HERE)
 
+[![Watch the Loom Walkthrough](https://img.shields.io/badge/Watch%20the%20Walkthrough-Loom-625DF5?style=for-the-badge&logo=loom&logoColor=white)](https://www.loom.com/share/3f0c84d3ba4a40ceb4affeab1f6ae323) <-- Click Here!
 
 ---
 
